@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="moonlight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Little Universe — a dreamy, local-first celestial sanctuary for memories, Polaroids, voice notes, moods, gentle habits, and 2027 goals." />
+  <meta name="theme-color" content="#101836" id="themeColorMeta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Little Universe" />
+  <title>Little Universe</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Living Celestial Sky Backdrop -->
+  <div class="sky-layer" aria-hidden="true">
+    <div class="sky-gradient sky-sunrise"></div>
+    <div class="sky-gradient sky-daylight"></div>
+    <div class="sky-gradient sky-sunset"></div>
+    <div class="sky-gradient sky-moonlight"></div>
+    <div class="sky-horizon-glow"></div>
+    <canvas id="celestialCanvas"></canvas>
+    <div class="sky-grain"></div>
+  </div>
+
+  <!-- App Shell -->
+  <div class="app-shell">
+    <!-- Top Floating Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none">
+            <path d="M18.8 18.6A7.6 7.6 0 0 1 9.4 6.2a7.6 7.6 0 1 0 9.4 12.4Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M19.5 5v3.2M17.9 6.6h3.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            <circle cx="22.5" cy="11.5" r="1" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Little Universe</span>
+          <span class="brand-date" id="headerDate">Loading sky…</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="install-pill hidden" id="installAppBtn" aria-label="Install Little Universe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12m0 0-4-4m4 4 4-4"/>
+            <path d="M4 17v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1"/>
+          </svg>
+          <span>Install</span>
+        </button>
+
+        <div class="theme-control">
+          <button type="button" class="theme-pill" id="themeToggleBtn" aria-haspopup="true" aria-expanded="false" aria-controls="themePopover" aria-label="Change sky theme">
+            <span class="theme-pill-icon" id="themePillIcon" aria-hidden="true"></span>
+            <span class="theme-pill-label" id="themePillLabel">Auto</span>
+          </button>
+
+          <div class="theme-popover glass-strong hidden" id="themePopover" role="menu" aria-label="Sky theme options">
+            <button type="button" class="theme-option" data-theme-choice="auto" role="menuitemradio" aria-checked="true">
+              <span class="theme-swatch swatch-auto"></span>
+              <span>Auto</span>
+              <small>Follows sky</small>
+            </button>
+            <button type="button" class="theme-option" data-theme-choice="sunrise" role="menuitemradio" aria-checked="false">
+              <span class="theme-swatch swatch-sunrise"></span>
+              <span>Sunrise</span>
+              <small>6am – 10am</small>
+            </button>
+            <button type="button" class="theme-option" data-theme-choice="daylight" role="menuitemradio" aria-checked="false">
+              <span class="theme-swatch swatch-daylight"></span>
+              <span>Daylight</span>
+              <small>10am – 4pm</small>
+            </button>
+            <button type="button" class="theme-option" data-theme-choice="sunset" role="menuitemradio" aria-checked="false">
+              <span class="theme-swatch swatch-sunset"></span>
+              <span>Sunset</span>
+              <small>4pm – 7pm</small>
+            </button>
+            <button type="button" class="theme-option" data-theme-choice="moonlight" role="menuitemradio" aria-checked="false">
+              <span class="theme-swatch swatch-moonlight"></span>
+              <span>Moonlight</span>
+              <small>7pm – 6am</small>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Views -->
+    <main class="app-main" id="appMain">
+      <!-- ==================== HOME TAB ==================== -->
+      <section class="tab-view active" id="view-home" data-view="home" aria-label="Home">
+        <!-- Personal Greeting Card -->
+        <article class="glass-card hero-card">
+          <div class="hero-top">
+            <div class="hero-greeting-wrap">
+              <p class="eyebrow" id="skySubtitle">Under quiet starlight</p>
+              <h1 class="display-title" id="greetingHeading">Good evening, You</h1>
+              <button type="button" class="names-chip" id="editNamesBtn" aria-label="Edit personal and friend names">
+                <span class="names-dot" aria-hidden="true"></span>
+                <span id="namesDisplay">You &amp; My Friend</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9"/>
+                  <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+                </svg>
+              </button>
+            </div>
+            <div class="hero-sky-badge" id="heroSkyBadge" aria-hidden="true"></div>
+          </div>
+          <p class="hero-quote" id="dailyWhisper">Every small quiet moment belongs in your constellation.</p>
+        </article>
+
+        <!-- 2027 Year Progress Card -->
+        <article class="glass-card progress-card">
+          <div class="progress-layout">
+            <div class="ring-container" aria-hidden="true">
+              <svg class="year-ring" viewBox="0 0 120 120">
+                <defs>
+                  <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="var(--accent-start)" />
+                    <stop offset="100%" stop-color="var(--accent-end)" />
+                  </linearGradient>
+                </defs>
+                <circle class="ring-track" cx="60" cy="60" r="50" />
+                <circle class="ring-fill" id="yearRingFill" cx="60" cy="60" r="50" />
+                <circle class="ring-star" id="yearRingStar" cx="60" cy="10" r="4" />
+              </svg>
+              <div class="ring-center">
+                <span class="ring-percent" id="yearPercentLabel">0%</span>
+                <span class="ring-sub">2027</span>
+              </div>
+            </div>
+
+            <div class="progress-details">
+              <div class="section-label-row">
+                <span class="card-kicker">Orbit Around 2027</span>
+                <span class="tiny-pill" id="yearStatusBadge">Day 0 / 365</span>
+              </div>
+              <h2 class="card-heading" id="yearHeadline">2027 Year Progress</h2>
+              <p class="card-copy" id="yearDescription">A brand-new sky is almost here.</p>
+              <div class="linear-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="yearLinearBarWrap">
+                <div class="linear-progress-fill" id="yearLinearFill"></div>
+              </div>
+              <div class="progress-meta">
+                <span id="yearElapsedMeta">0 days passed</span>
+                <span id="yearRemainingMeta">365 days ahead</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Interactive 8-Mood Selector -->
+        <article class="glass-card mood-card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-heading">How does your sky feel?</h2>
+              <p class="card-sub" id="todayMoodSubtitle">Tap a mood to check in with yourself</p>
+            </div>
+            <span class="soft-badge" id="todayMoodBadge">Unlogged</span>
+          </div>
+
+          <div class="mood-grid" id="moodSelectorGrid" role="group" aria-label="Select today's mood">
+            <!-- Populated by app.js -->
+          </div>
+
+          <div class="mood-note-row hidden" id="moodNoteRow">
+            <input type="text" id="moodNoteInput" class="glass-input compact" maxlength="120" placeholder="Add a soft whisper about today…" aria-label="Mood note" />
+            <button type="button" class="btn-soft compact" id="saveMoodNoteBtn">Save</button>
+          </div>
+        </article>
+
+        <!-- Today's Habits Preview -->
+        <article class="glass-card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-heading">Today’s Gentle Habits</h2>
+              <p class="card-sub" id="homeHabitSummary">Small steps, always at your pace</p>
+            </div>
+            <button type="button" class="link-btn" data-nav-target="habits">View all →</button>
+          </div>
+          <div class="home-habits-list" id="homeHabitsList">
+            <!-- Populated by app.js -->
+          </div>
+        </article>
+
+        <!-- Quick Polaroid Photo Capture -->
+        <article class="glass-card polaroid-capture-card">
+          <div class="polaroid-capture-layout">
+            <div class="mini-polaroid" id="homeLatestPolaroid" role="button" tabindex="0" aria-label="Capture or view latest Polaroid">
+              <div class="mini-polaroid-photo" id="homePolaroidPhoto">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/>
+                  <circle cx="12" cy="13" r="3.5"/>
+                </svg>
+              </div>
+              <span class="polaroid-caption mini" id="homePolaroidCaption">capture a little moment</span>
+            </div>
+
+            <div class="polaroid-cta-col">
+              <span class="card-kicker">Quick Polaroid</span>
+              <h2 class="card-heading">Pin a fleeting light</h2>
+              <p class="card-copy">Snap or upload a photo, tuck in a handwritten caption, and keep it safe offline.</p>
+              <div class="btn-row">
+                <button type="button" class="btn-primary compact" id="quickCameraBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/>
+                    <circle cx="12" cy="13" r="3.2"/>
+                  </svg>
+                  Camera
+                </button>
+                <button type="button" class="btn-soft compact" id="quickUploadBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="3"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <path d="m21 15-5-5L5 21"/>
+                  </svg>
+                  Gallery
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================== GOALS TAB ==================== -->
+      <section class="tab-view" id="view-goals" data-view="goals" aria-label="Goals">
+        <div class="view-header">
+          <div>
+            <p class="eyebrow">2027 Constellations</p>
+            <h1 class="display-title">Goals</h1>
+          </div>
+          <button type="button" class="btn-primary" id="newGoalBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            New Goal
+          </button>
+        </div>
+
+        <div class="glass-card goals-overview-card">
+          <div class="goals-overview-stats">
+            <div>
+              <span class="stat-mini-num" id="goalsTotalCount">0</span>
+              <span class="stat-mini-label">Active</span>
+            </div>
+            <div>
+              <span class="stat-mini-num" id="goalsCompletedCount">0</span>
+              <span class="stat-mini-label">Reached</span>
+            </div>
+            <div>
+              <span class="stat-mini-num" id="goalsAvgProgress">0%</span>
+              <span class="stat-mini-label">Overall</span>
+            </div>
+          </div>
+          <div class="linear-progress slim">
+            <div class="linear-progress-fill" id="goalsOverallBar"></div>
+          </div>
+        </div>
+
+        <div class="filter-pills" id="goalsFilterBar" role="tablist" aria-label="Filter goals">
+          <button type="button" class="chip-btn active" data-goal-filter="all" role="tab" aria-selected="true">All</button>
+          <button type="button" class="chip-btn" data-goal-filter="active" role="tab" aria-selected="false">In Progress</button>
+          <button type="button" class="chip-btn" data-goal-filter="completed" role="tab" aria-selected="false">Completed</button>
+        </div>
+
+        <div class="goals-list" id="goalsList">
+          <!-- Populated by app.js -->
+        </div>
+      </section>
+
+      <!-- ==================== HABITS TAB ==================== -->
+      <section class="tab-view" id="view-habits" data-view="habits" aria-label="Habits">
+        <div class="view-header">
+          <div>
+            <p class="eyebrow">Gentle Rhythm · No Shame</p>
+            <h1 class="display-title">Habits</h1>
+          </div>
+          <button type="button" class="btn-primary" id="newHabitBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            New Habit
+          </button>
+        </div>
+
+        <article class="glass-card week-strip-card">
+          <div class="week-strip-header">
+            <span class="card-kicker" id="habitSelectedDateLabel">Today</span>
+            <button type="button" class="link-btn hidden" id="habitJumpTodayBtn">Back to today</button>
+          </div>
+          <div class="week-strip" id="habitWeekStrip" role="group" aria-label="Select day of week">
+            <!-- Populated by app.js -->
+          </div>
+          <p class="gentle-note" id="habitGentleBanner">Every check-in is a kindness, never a test. Rest days belong here too.</p>
+        </article>
+
+        <div class="habits-list" id="habitsList">
+          <!-- Populated by app.js -->
+        </div>
+      </section>
+
+      <!-- ==================== MEMORIES TAB ==================== -->
+      <section class="tab-view" id="view-memories" data-view="memories" aria-label="Memories">
+        <div class="view-header">
+          <div>
+            <p class="eyebrow">Polaroids, Letters &amp; Echoes</p>
+            <h1 class="display-title">Memories</h1>
+          </div>
+          <button type="button" class="btn-primary" id="newMemoryBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Add
+          </button>
+        </div>
+
+        <!-- View Mode Segmented Switch -->
+        <div class="segmented-control glass-subtle" role="tablist" aria-label="Memories view mode">
+          <button type="button" class="segment-btn active" data-memory-view="gallery" role="tab" aria-selected="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            Polaroids
+          </button>
+          <button type="button" class="segment-btn" data-memory-view="timeline" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2.5"/>
+              <path d="M16 2v4M8 2v4M3 10h18"/>
+            </svg>
+            Timeline
+          </button>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="glass-card filters-card">
+          <div class="search-row">
+            <div class="search-input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input type="search" id="memorySearchInput" class="glass-input search" placeholder="Search captions, notes, tags…" aria-label="Search memories" />
+            </div>
+            <button type="button" class="btn-icon-soft" id="toggleExtraFiltersBtn" aria-expanded="false" aria-controls="extraFiltersPanel" aria-label="More filters">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            </button>
+          </div>
+
+          <div class="filter-pills scrollable" id="memoryTypeFilters" role="group" aria-label="Filter by memory type">
+            <button type="button" class="chip-btn active" data-mem-type="all">All</button>
+            <button type="button" class="chip-btn" data-mem-type="photo">Photos</button>
+            <button type="button" class="chip-btn" data-mem-type="journal">Journal</button>
+            <button type="button" class="chip-btn" data-mem-type="voice">Voice Notes</button>
+          </div>
+
+          <div class="extra-filters hidden" id="extraFiltersPanel">
+            <div class="filter-group-inline">
+              <label class="mini-label" for="memoryMoodFilter">Mood</label>
+              <select id="memoryMoodFilter" class="glass-select">
+                <option value="all">All moods</option>
+              </select>
+            </div>
+            <div class="filter-group-inline">
+              <label class="mini-label" for="memoryCategoryFilter">Category</label>
+              <select id="memoryCategoryFilter" class="glass-select">
+                <option value="all">All categories</option>
+              </select>
+            </div>
+            <button type="button" class="link-btn" id="clearMemoryFiltersBtn">Clear</button>
+          </div>
+        </div>
+
+        <!-- Gallery / Polaroid Feed -->
+        <div id="memoriesGalleryView">
+          <div class="memories-grid" id="memoriesGrid">
+            <!-- Populated by app.js -->
+          </div>
+        </div>
+
+        <!-- Calendar Timeline View -->
+        <div id="memoriesTimelineView" class="hidden">
+          <article class="glass-card calendar-card">
+            <div class="calendar-header">
+              <button type="button" class="btn-icon-soft" id="calPrevMonthBtn" aria-label="Previous month">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <div class="calendar-title-wrap">
+                <h2 class="card-heading" id="calendarMonthLabel">January 2027</h2>
+                <button type="button" class="link-btn tiny" id="calTodayBtn">Today</button>
+              </div>
+              <button type="button" class="btn-icon-soft" id="calNextMonthBtn" aria-label="Next month">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+
+            <div class="calendar-weekdays" aria-hidden="true">
+              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+            </div>
+            <div class="calendar-days" id="calendarDaysGrid" role="grid" aria-label="Memory calendar">
+              <!-- Populated by app.js -->
+            </div>
+            <div class="calendar-legend">
+              <span><i class="legend-dot dot-photo"></i>Photo</span>
+              <span><i class="legend-dot dot-journal"></i>Journal</span>
+              <span><i class="legend-dot dot-voice"></i>Voice</span>
+              <span><i class="legend-dot dot-mood"></i>Mood</span>
+            </div>
+          </article>
+
+          <div class="timeline-selected-header">
+            <h3 class="card-heading" id="timelineSelectedDateTitle">Selected Day</h3>
+            <button type="button" class="btn-soft compact" id="addMemoryOnDateBtn">+ Add here</button>
+          </div>
+          <div class="timeline-list" id="timelineDayMemories">
+            <!-- Populated by app.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== INSIGHTS TAB ==================== -->
+      <section class="tab-view" id="view-insights" data-view="insights" aria-label="Insights">
+        <div class="view-header">
+          <div>
+            <p class="eyebrow">Reflections &amp; Sanctuary</p>
+            <h1 class="display-title">Insights</h1>
+          </div>
+        </div>
+
+        <!-- Summary Stat Cards -->
+        <div class="stats-grid" id="insightsStatsGrid">
+          <!-- Populated by app.js -->
+        </div>
+
+        <!-- Mood Breakdown Visual -->
+        <article class="glass-card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-heading">Mood Constellation</h2>
+              <p class="card-sub">Emotional colors from check-ins &amp; memories</p>
+            </div>
+            <div class="mini-toggle" role="group" aria-label="Mood timeframe">
+              <button type="button" class="mini-toggle-btn active" data-mood-range="30">30d</button>
+              <button type="button" class="mini-toggle-btn" data-mood-range="all">All</button>
+            </div>
+          </div>
+
+          <div class="mood-breakdown-wrap" id="moodBreakdownWrap">
+            <!-- Populated by app.js -->
+          </div>
+        </article>
+
+        <!-- Gentle Weekly Rhythm -->
+        <article class="glass-card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-heading">7-Day Gentle Rhythm</h2>
+              <p class="card-sub" id="weeklyRhythmSubtitle">Habit check-ins over the past week</p>
+            </div>
+          </div>
+          <div class="rhythm-chart" id="weeklyRhythmChart">
+            <!-- Populated by app.js -->
+          </div>
+        </article>
+
+        <!-- Milestone / Achievement Badges -->
+        <article class="glass-card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-heading">Keepsake Badges</h2>
+              <p class="card-sub" id="badgesCountSubtitle">Milestones unlocked in your universe</p>
+            </div>
+          </div>
+          <div class="badges-grid" id="badgesGrid">
+            <!-- Populated by app.js -->
+          </div>
+        </article>
+
+        <!-- Local Data Backup Export/Import -->
+        <article class="glass-card backup-card">
+          <div class="card-header-row">
+            <div>
+              <span class="card-kicker">Offline &amp; Private</span>
+              <h2 class="card-heading">Local Sanctuary Backup</h2>
+              <p class="card-copy">Everything lives strictly in your browser’s IndexedDB. Export a JSON snapshot anytime to keep your universe safe.</p>
+            </div>
+          </div>
+
+          <div class="storage-meta-row">
+            <div>
+              <span class="meta-label">Local Storage</span>
+              <strong id="storageEstimateLabel">Calculating…</strong>
+            </div>
+            <div>
+              <span class="meta-label">Last Backup</span>
+              <strong id="lastBackupLabel">Not yet</strong>
+            </div>
+          </div>
+
+          <div class="backup-actions">
+            <button type="button" class="btn-primary" id="exportJsonBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v12m0 0-4-4m4 4 4-4"/>
+                <path d="M4 17v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1"/>
+              </svg>
+              Export JSON
+            </button>
+            <button type="button" class="btn-soft" id="importJsonBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 21V9m0 0-4 4m4-4 4 4"/>
+                <path d="M4 7V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v1"/>
+              </svg>
+              Import JSON
+            </button>
+          </div>
+
+          <div class="backup-footer">
+            <button type="button" class="text-danger-btn" id="resetDataBtn">Reset all local data</button>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Floating Frosted-Glass Pill Bottom Navigation -->
+    <nav class="bottom-dock glass-dock" aria-label="Main navigation">
+      <div class="dock-indicator" id="dockIndicator" aria-hidden="true"></div>
+      <button type="button" class="dock-btn active" data-tab="home" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5 12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-5v6h-5A1.5 1.5 0 0 1 3 20v-9.5Z"/>
+        </svg>
+        <span>Home</span>
+      </button>
+      <button type="button" class="dock-btn" data-tab="goals">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="8.5"/>
+          <circle cx="12" cy="12" r="4.5"/>
+          <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+        </svg>
+        <span>Goals</span>
+      </button>
+      <button type="button" class="dock-btn" data-tab="habits">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l1.9 5.3L19.5 10l-5.6 1.7L12 17l-1.9-5.3L4.5 10l5.6-1.7L12 3Z"/>
+          <path d="M18.5 16.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/>
+        </svg>
+        <span>Habits</span>
+      </button>
+      <button type="button" class="dock-btn" data-tab="memories">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="3" width="16" height="18" rx="2.5"/>
+          <rect x="6.8" y="5.8" width="10.4" height="9.2" rx="1"/>
+          <path d="M8.5 18h7"/>
+        </svg>
+        <span>Memories</span>
+      </button>
+      <button type="button" class="dock-btn" data-tab="insights">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5h16"/>
+          <rect x="5.5" y="12" width="3.2" height="7.5" rx="1"/>
+          <rect x="10.4" y="6.5" width="3.2" height="13" rx="1"/>
+          <rect x="15.3" y="9.5" width="3.2" height="10" rx="1"/>
+        </svg>
+        <span>Insights</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Hidden File Inputs -->
+  <input type="file" id="quickCameraInput" accept="image/*" capture="environment" class="sr-only" />
+  <input type="file" id="quickUploadInput" accept="image/*" class="sr-only" />
+  <input type="file" id="memoryPhotoInput" accept="image/*" class="sr-only" />
+  <input type="file" id="memoryAudioInput" accept="audio/*" class="sr-only" />
+  <input type="file" id="importJsonInput" accept="application/json,.json" class="sr-only" />
+
+  <!-- ==================== MODALS ==================== -->
+  <div class="modal-backdrop hidden" id="modalBackdrop" aria-hidden="true"></div>
+
+  <!-- Edit Names Modal -->
+  <div class="modal-sheet glass-strong hidden" id="namesModal" role="dialog" aria-modal="true" aria-labelledby="namesModalTitle">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="modal-header">
+      <h2 class="modal-title" id="namesModalTitle">Your Little Universe</h2>
+      <button type="button" class="btn-icon-soft" data-close-modal aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="namesForm" class="modal-body">
+      <div class="field">
+        <label for="userNameInput">My name</label>
+        <input type="text" id="userNameInput" class="glass-input" maxlength="28" placeholder="e.g., Maya" required />
+      </div>
+      <div class="field">
+        <label for="friendNameInput">My friend’s name</label>
+        <input type="text" id="friendNameInput" class="glass-input" maxlength="28" placeholder="e.g., Aria" required />
+      </div>
+      <p class="form-hint">Saved privately on this device. Appears in your greeting and shared sky badge.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-soft" data-close-modal>Cancel</button>
+        <button type="submit" class="btn-primary">Save Names</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Goal Editor Modal -->
+  <div class="modal-sheet glass-strong hidden" id="goalModal" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="modal-header">
+      <h2 class="modal-title" id="goalModalTitle">New Goal</h2>
+      <button type="button" class="btn-icon-soft" data-close-modal aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="goalForm" class="modal-body">
+      <input type="hidden" id="goalEditId" />
+      <div class="field">
+        <label for="goalTitleInput">Goal title</label>
+        <input type="text" id="goalTitleInput" class="glass-input" maxlength="70" placeholder="e.g., Fill a sketchbook of skies" required />
+      </div>
+      <div class="field">
+        <label for="goalDescInput">Intention or note</label>
+        <textarea id="goalDescInput" class="glass-input" rows="2" maxlength="260" placeholder="Why does this matter gently to you?"></textarea>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="goalCategoryInput">Category</label>
+          <select id="goalCategoryInput" class="glass-select full">
+            <option value="Personal">Personal</option>
+            <option value="Creative">Creative</option>
+            <option value="Wellness">Wellness</option>
+            <option value="Shared">Shared</option>
+            <option value="Career">Career</option>
+            <option value="Travel">Travel</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="goalDeadlineInput">Deadline</label>
+          <input type="date" id="goalDeadlineInput" class="glass-input" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Accent glow</label>
+        <div class="color-swatch-row" id="goalColorSwatches"></div>
+      </div>
+
+      <div class="field">
+        <label>Milestones</label>
+        <div class="milestone-builder" id="goalMilestoneList"></div>
+        <div class="inline-add-row">
+          <input type="text" id="newMilestoneInput" class="glass-input compact" maxlength="80" placeholder="Add a small step…" />
+          <button type="button" class="btn-soft compact" id="addMilestoneBtn">Add</button>
+        </div>
+      </div>
+
+      <div class="field" id="goalManualProgressField">
+        <label for="goalManualProgressInput">Manual progress <span id="goalManualProgressVal">0%</span></label>
+        <input type="range" id="goalManualProgressInput" min="0" max="100" step="5" value="0" class="glass-range" />
+        <small class="form-hint">Automatically calculated from milestones when milestones are added.</small>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-soft" data-close-modal>Cancel</button>
+        <button type="submit" class="btn-primary" id="saveGoalSubmitBtn">Save Goal</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Habit Editor Modal -->
+  <div class="modal-sheet glass-strong hidden" id="habitModal" role="dialog" aria-modal="true" aria-labelledby="habitModalTitle">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="modal-header">
+      <h2 class="modal-title" id="habitModalTitle">New Gentle Habit</h2>
+      <button type="button" class="btn-icon-soft" data-close-modal aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="habitForm" class="modal-body">
+      <input type="hidden" id="habitEditId" />
+      <div class="field">
+        <label for="habitTitleInput">Habit name</label>
+        <input type="text" id="habitTitleInput" class="glass-input" maxlength="50" placeholder="e.g., Drink morning water" required />
+      </div>
+      <div class="field">
+        <label for="habitNoteInput">Gentle whisper (optional)</label>
+        <input type="text" id="habitNoteInput" class="glass-input" maxlength="80" placeholder="e.g., One slow glass by the window" />
+      </div>
+      <div class="field">
+        <label>Icon</label>
+        <div class="icon-picker-grid" id="habitIconPicker"></div>
+      </div>
+      <div class="field">
+        <label>Soft tint</label>
+        <div class="color-swatch-row" id="habitColorSwatches"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-soft" data-close-modal>Cancel</button>
+        <button type="submit" class="btn-primary">Save Habit</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Memory Composer Modal -->
+  <div class="modal-sheet glass-strong tall hidden" id="memoryModal" role="dialog" aria-modal="true" aria-labelledby="memoryModalTitle">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="modal-header">
+      <h2 class="modal-title" id="memoryModalTitle">New Memory</h2>
+      <button type="button" class="btn-icon-soft" data-close-modal aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="memoryForm" class="modal-body">
+      <input type="hidden" id="memoryEditId" />
+
+      <!-- Polaroid Photo Preview / Picker -->
+      <div class="composer-polaroid-wrap">
+        <div class="composer-polaroid" id="composerPolaroidFrame">
+          <div class="composer-photo-slot" id="composerPhotoSlot">
+            <img id="composerPhotoPreview" alt="Memory preview" class="hidden" />
+            <div class="composer-photo-placeholder" id="composerPhotoPlaceholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/>
+                <circle cx="12" cy="13" r="3.5"/>
+              </svg>
+              <span>Add a Polaroid photo (optional)</span>
+            </div>
+            <button type="button" class="photo-remove-btn hidden" id="removeMemoryPhotoBtn" aria-label="Remove photo">×</button>
+          </div>
+          <input type="text" id="memoryCaptionInput" class="polaroid-caption-input" maxlength="70" placeholder="write a handwritten caption…" aria-label="Polaroid caption" />
+        </div>
+        <div class="btn-row center">
+          <button type="button" class="btn-soft compact" id="composerPickPhotoBtn">Choose Photo</button>
+          <button type="button" class="btn-soft compact" id="composerCameraBtn">Take Photo</button>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="memoryTitleInput">Title (optional)</label>
+          <input type="text" id="memoryTitleInput" class="glass-input" maxlength="60" placeholder="e.g., Sunset on the balcony" />
+        </div>
+        <div class="field">
+          <label for="memoryDateInput">Date</label>
+          <input type="date" id="memoryDateInput" class="glass-input" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="memoryTextInput">Journal entry</label>
+        <textarea id="memoryTextInput" class="glass-input" rows="4" maxlength="3000" placeholder="Let the moment settle into words…"></textarea>
+      </div>
+
+      <!-- Voice Note Recorder -->
+      <div class="field">
+        <label>Voice note</label>
+        <div class="voice-recorder-box" id="voiceRecorderBox">
+          <div class="voice-controls-row">
+            <button type="button" class="voice-record-btn" id="voiceRecordBtn">
+              <span class="rec-dot" aria-hidden="true"></span>
+              <span id="voiceRecordLabel">Record voice</span>
+            </button>
+            <span class="voice-timer" id="voiceTimerLabel">0:00</span>
+            <button type="button" class="btn-soft compact" id="uploadAudioBtn">Upload audio</button>
+          </div>
+          <div class="voice-preview-row hidden" id="voicePreviewRow">
+            <audio id="voicePreviewAudio" controls preload="metadata"></audio>
+            <button type="button" class="btn-icon-soft" id="removeVoiceBtn" aria-label="Remove voice note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Category</label>
+        <div class="tag-picker" id="memoryCategoryPicker"></div>
+      </div>
+
+      <div class="field">
+        <label>Mood</label>
+        <div class="mood-mini-picker" id="memoryMoodPicker"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-soft" data-close-modal>Cancel</button>
+        <button type="submit" class="btn-primary" id="saveMemorySubmitBtn">Keep Memory</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Memory Detail Lightbox -->
+  <div class="modal-sheet glass-strong tall hidden" id="memoryDetailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="modal-header">
+      <span class="card-kicker" id="detailDateMeta">Memory</span>
+      <div class="header-mini-actions">
+        <button type="button" class="btn-icon-soft" id="detailEditBtn" aria-label="Edit memory">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </button>
+        <button type="button" class="btn-icon-soft danger" id="detailDeleteBtn" aria-label="Delete memory">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg>
+        </button>
+        <button type="button" class="btn-icon-soft" data-close-modal aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body detail-body" id="memoryDetailContent">
+      <!-- Populated dynamically -->
+    </div>
+  </div>
+
+  <!-- Import Confirmation Modal -->
+  <div class="modal-sheet glass-strong hidden" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="modal-header">
+      <h2 class="modal-title" id="importModalTitle">Restore Backup</h2>
+      <button type="button" class="btn-icon-soft" data-close-modal aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p class="card-copy" id="importSummaryText">Backup validated and ready to restore.</p>
+      <div class="import-counts-grid" id="importCountsGrid"></div>
+      <div class="modal-actions stacked">
+        <button type="button" class="btn-primary full" id="importMergeBtn">Merge with existing data</button>
+        <button type="button" class="btn-soft full" id="importReplaceBtn">Replace all local data</button>
+        <button type="button" class="link-btn center" data-close-modal>Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-app Confirm Dialog -->
+  <div class="modal-sheet glass-strong compact-dialog hidden" id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <h2 class="modal-title" id="confirmTitle">Are you sure?</h2>
+    <p class="card-copy" id="confirmMessage"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn-soft" id="confirmCancelBtn">Cancel</button>
+      <button type="button" class="btn-danger" id="confirmOkBtn">Confirm</button>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

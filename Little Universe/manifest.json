@@ -1,0 +1,38 @@
+{
+  "name": "Little Universe",
+  "short_name": "Little Universe",
+  "description": "A dreamy celestial personal sanctuary for memories, Polaroids, moods, gentle habits, and 2027 goals — stored privately on your device.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d132b",
+  "theme_color": "#101836",
+  "categories": ["lifestyle", "productivity", "personalization"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
